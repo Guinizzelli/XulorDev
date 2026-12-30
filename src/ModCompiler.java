@@ -39,7 +39,7 @@ final class ModCompiler extends ClassLoader {
                 throw new IllegalArgumentException("Invalid source " + name + "\n" + diagnostics);
         }
         if (!code.containsKey(name))
-            throw new IllegalArgumentException("Point d'entrée manquant " + name);
+            throw new IllegalArgumentException("Missing entry point " + name);
         var type = findClass(name);
         if (!Mod.class.isAssignableFrom(type) || !java.lang.reflect.Modifier.isPublic(type.getModifiers())
                 || java.lang.reflect.Modifier.isAbstract(type.getModifiers()))

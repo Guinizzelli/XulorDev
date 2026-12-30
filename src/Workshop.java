@@ -24,7 +24,7 @@ public final class Workshop implements Dev.View {
     private static void create(Path dir, String id, String template) throws Exception {
         if (!id.matches("[A-Z][A-Za-z0-9_]*") || !SourceVersion.isName(id)
                 || Set.of("Mod","Context","UI","Window","List","String","Integer","Button","Box","Label").contains(id))
-            throw new IllegalArgumentException("Choisir un nom de classe comme MonMod");
+            throw new IllegalArgumentException("Choose a class name such as MyMod");
         String source = """
             import sdk.Context;
             import sdk.Mod;
@@ -39,8 +39,8 @@ public final class Workshop implements Dev.View {
                     int n = ctx.number("score", 0);
                     return window("%s", 360, 410, 120,
                         numberField("Score", n, 0, 100, v -> ctx.put("score", v)),
-                        button("Publier", () -> ctx.emit("score.changed", Integer.toString(n))),
-                        button("Remise à zéro", n > 0, () -> ctx.forget("score")));
+                        button("Publish", () -> ctx.emit("score.changed", Integer.toString(n))),
+                        button("Reset", n > 0, () -> ctx.forget("score")));
                 }
             }
             """.formatted(id, id);
@@ -49,20 +49,20 @@ public final class Workshop implements Dev.View {
         if (Files.exists(dir.resolve(id)) || Files.exists(file)) throw new FileAlreadyExistsException(id);
         if (!template.equals("simple")) {
             String sample = switch (template) {
-                case "settings" -> "Reglages";
+                case "settings" -> "Preferences";
                 case "journal" -> "Journal";
-                case "native" -> "Panneaux";
-                case "hud" -> "Raccourcis";
+                case "native" -> "Panels";
+                case "hud" -> "Shortcuts";
                 case "project" -> null;
-                default -> throw new IllegalArgumentException("Modèle inconnu " + template);
+                default -> throw new IllegalArgumentException("Unknown template " + template);
             };
             if (sample != null) source = Projects.read(Path.of("examples",sample+".java"))
                 .replace("public class "+sample+" ", "public class "+id+" ");
             Path root = Files.createDirectory(dir.resolve(id));
             Path src = Files.createDirectories(root.resolve("src/demo"));
-            Files.writeString(src.resolve("Titre.java"),"package demo; final class Titre { static final String NOM = \""+id+"\"; }",StandardOpenOption.CREATE_NEW);
-            source = "package demo;\n" + source.replaceFirst("window\\(\"[^\"]+\"", "window(Titre.NOM");
-            if (template.equals("native")) source=source.replace("panel(\"Atelier de talents\")","panel(Titre.NOM)");
+            Files.writeString(src.resolve("Title.java"),"package demo; final class Title { static final String NAME = \""+id+"\"; }",StandardOpenOption.CREATE_NEW);
+            source = "package demo;\n" + source.replaceFirst("window\\(\"[^\"]+\"", "window(Title.NAME");
+            if (template.equals("native")) source=source.replace("panel(\"Talent Workshop\")","panel(Title.NAME)");
             Files.writeString(src.resolve(id+".java"), source, StandardOpenOption.CREATE_NEW);
             Files.writeString(root.resolve("mod.properties"), "id="+id+"\nmain=demo."+id+"\nversion=1.0.0\nsdk="+Projects.SDK+"\n", StandardOpenOption.CREATE_NEW);
             System.out.println(root);
@@ -74,7 +74,7 @@ public final class Workshop implements Dev.View {
 
     private Tree tree(String name) {
         var entry=windows.get(name);
-        if (entry==null) throw new IllegalArgumentException("Fenêtre absente "+name);
+        if (entry==null) throw new IllegalArgumentException("Window not found "+name);
         return new Tree(entry.window);
     }
     private Tree preview(String name) {
@@ -98,7 +98,7 @@ public final class Workshop implements Dev.View {
                     case "click" -> tree(target).click(arg,windows.get(target).dispatch);
                     case "extension" -> {
                         var action=shortcuts.getOrDefault(initial,Map.of()).get(arg);
-                        if (action==null) throw new IllegalArgumentException("Extension absente "+arg);
+                        if (action==null) throw new IllegalArgumentException("Extension not found "+arg);
                         action.run();
                     }
                     case "drag" -> {
@@ -126,7 +126,7 @@ public final class Workshop implements Dev.View {
                     default -> throw new IllegalArgumentException(raw);
                 }
                 drain();
-                if (dev.errors()>0) throw new IllegalStateException("Erreur dans le mod");
+                if (dev.errors()>0) throw new IllegalStateException("Mod error");
             } catch (Exception e) { throw new IllegalStateException(path+":"+line+" "+raw+" — "+e,e); }
         }
         System.out.println("PASS "+path);
@@ -141,18 +141,18 @@ public final class Workshop implements Dev.View {
         String command = args[1];
         if (command.equals("doctor")) {
             if (Runtime.version().feature()<21 || javax.tools.ToolProvider.getSystemJavaCompiler()==null)
-                throw new IllegalStateException("JDK 21 requis");
-            try { Class.forName("fHm",false,Workshop.class.getClassLoader()); throw new IllegalStateException("Client présent"); }
-            catch (ClassNotFoundException expected) { System.out.println("OK JDK "+Runtime.version()+" SDK "+Projects.SDK+" hors jeu"); }
+                throw new IllegalStateException("JDK 21 required");
+            try { Class.forName("fHm",false,Workshop.class.getClassLoader()); throw new IllegalStateException("Client detected"); }
+            catch (ClassNotFoundException expected) { System.out.println("OK JDK "+Runtime.version()+" SDK "+Projects.SDK+" offline"); }
             return;
         }
         if (command.equals("new")) { create(dir, args[2],args.length>3 ? args[3] : "simple"); return; }
         if (Set.of("enable","disable","reload").contains(command)) {
             String id = Projects.id(args[2]);
             if (!Files.isRegularFile(dir.resolve(id+".java")) && !Files.isRegularFile(dir.resolve(id+"/mod.properties")))
-                throw new IllegalArgumentException("Projet introuvable " + id);
+                throw new IllegalArgumentException("Project not found " + id);
             Path marker = dir.resolve(id + (command.equals("reload") ? ".reload" : ".disabled"));
-            if (Files.isSymbolicLink(marker)) throw new IllegalArgumentException("Lien interdit");
+            if (Files.isSymbolicLink(marker)) throw new IllegalArgumentException("Symbolic links are not allowed");
             if (command.equals("enable")) Files.deleteIfExists(marker);
             else Files.writeString(marker,UUID.randomUUID().toString(), LinkOption.NOFOLLOW_LINKS,
                 StandardOpenOption.CREATE,StandardOpenOption.TRUNCATE_EXISTING,StandardOpenOption.WRITE);
@@ -165,11 +165,11 @@ public final class Workshop implements Dev.View {
                     System.out.printf("%s %s | %s | %s%n", key,p.version(),p.main(),p.units().keySet());
             });
             try (var disabled = Files.newDirectoryStream(dir,"*.disabled")) {
-                disabled.forEach(path -> System.out.println("Inactif " + path.getFileName()));
+                disabled.forEach(path -> System.out.println("Disabled " + path.getFileName()));
             }
             if (!scan.broken().isEmpty()) throw new IllegalStateException(scan.broken().toString());
             if (command.equals("inspect") && !scan.sources().containsKey(args[2]))
-                throw new IllegalArgumentException("Projet actif introuvable " + args[2]);
+                throw new IllegalArgumentException("Active project not found " + args[2]);
             return;
         }
         Workshop workshop = new Workshop();
@@ -177,7 +177,7 @@ public final class Workshop implements Dev.View {
         try {
             if (command.equals("watch")) {
                 int seconds=Integer.parseInt(args[3]);
-                if (seconds<1 || seconds>86400) throw new IllegalArgumentException("Durée attendue entre 1 et 86400 s");
+                if (seconds<1 || seconds>86400) throw new IllegalArgumentException("Duration must be between 1 and 86400 seconds");
                 long end=System.nanoTime()+seconds*1_000_000_000L;
                 Tree last=null;
                 do {
@@ -195,15 +195,15 @@ public final class Workshop implements Dev.View {
                     try { Thread.sleep(250); }
                     catch (InterruptedException stopped) { Thread.currentThread().interrupt(); break; }
                 } while (System.nanoTime()<end && !Thread.currentThread().isInterrupted());
-                if (last==null) throw new IllegalStateException("Aucune version valide");
+                if (last==null) throw new IllegalStateException("No valid version found");
                 return;
             }
             String only = command.equals("check") && args.length>2 && !args[2].isBlank() ? args[2] : null;
             dev.scan(dir,only);
             dev.scan(dir,only);
             workshop.drain();
-            if (dev.errors()!=0) throw new IllegalStateException("Validation impossible");
-            if (workshop.windows.isEmpty() && workshop.shortcuts.isEmpty()) throw new IllegalStateException("Aucun mod actif dans "+dir);
+            if (dev.errors()!=0) throw new IllegalStateException("Validation failed");
+            if (workshop.windows.isEmpty() && workshop.shortcuts.isEmpty()) throw new IllegalStateException("No active mods in "+dir);
             if (command.equals("check")) {
                 System.out.println("OK "+workshop.windows.keySet());
                 return;
@@ -213,17 +213,17 @@ public final class Workshop implements Dev.View {
             String shortcut=System.getProperty("xulor.openShortcut","");
             if (!shortcut.isBlank()) {
                 var open=workshop.shortcuts.getOrDefault(name,Map.of()).get(shortcut);
-                if (open==null) throw new IllegalArgumentException("Raccourci absent "+shortcut);
+                if (open==null) throw new IllegalArgumentException("Shortcut not found "+shortcut);
                 open.run();
                 workshop.drain();
-                if (dev.errors()>0) throw new IllegalStateException("Ouverture impossible");
+                if (dev.errors()>0) throw new IllegalStateException("Could not open window");
             }
             if (command.equals("export")) { workshop.tree(name).export(Path.of(args[3])); return; }
             Tree current=workshop.preview(name);
             for (int i=3;i<args.length;i++) {
                 current.click(args[i],workshop.windows.get(name).dispatch);
                 workshop.drain();
-                if (dev.errors()!=0) throw new IllegalStateException("Échec du clic");
+                if (dev.errors()!=0) throw new IllegalStateException("Click failed");
                 current=workshop.preview(name);
             }
             if (args.length>3) for (String id:workshop.windows.keySet())
@@ -234,7 +234,7 @@ public final class Workshop implements Dev.View {
     public static void main(String[] args) {
         try { run(args); }
         catch (Exception e) {
-            System.err.println("Échec de " + args[1] + " — " + e);
+            System.err.println("Command failed " + args[1] + " — " + e);
             System.exit(1);
         }
     }

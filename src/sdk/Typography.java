@@ -64,7 +64,7 @@ public final class Typography {
             else {
                 var run=new AttributedString(paragraph);
                 run.addAttribute(TextAttribute.FONT,font);
-                var measure=new LineBreakMeasurer(run.getIterator(),BreakIterator.getLineInstance(Locale.FRENCH),FRC);
+                var measure=new LineBreakMeasurer(run.getIterator(),BreakIterator.getLineInstance(Locale.ENGLISH),FRC);
                 var chars=BreakIterator.getCharacterInstance(Locale.ROOT);
                 chars.setText(paragraph);
                 while (measure.getPosition()<paragraph.length()) {

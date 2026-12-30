@@ -28,7 +28,7 @@ public final class UI {
     public record Input(String id, String value, int limit, Consumer<String> submit, String style, String action,boolean live) implements Widget {
         public Input(String id,String value,int limit,Consumer<String> submit,String style,String action) { this(id,value,limit,submit,style,action,false); }
         public Input liveSearch() { return new Input(id,value,limit,submit,style,action,true); }
-        public Input(String id, String value, int limit, Consumer<String> submit) { this(id,value,limit,submit,"","Valider"); }
+        public Input(String id, String value, int limit, Consumer<String> submit) { this(id,value,limit,submit,"","Apply"); }
         public Input {
             validId(id);
             if (limit<1 || limit>512 || value.length()>limit) throw new IllegalArgumentException("Invalid input length");
@@ -150,12 +150,12 @@ public final class UI {
         return label("["+"=".repeat(ticks)+".".repeat(10-ticks)+"] "+n+" / "+total);
     }
     public static Box confirm(String message,Runnable accept,Runnable cancel) {
-        return column(label(message),row(button("Confirmer",accept),button("Annuler",cancel)));
+        return column(label(message),row(button("Confirm",accept),button("Cancel",cancel)));
     }
     public enum Status { LOADING, ERROR, UNAVAILABLE, SUCCESS }
     public static Box notice(Status status,String message,Runnable retry) {
         return column(badge(status.name()),label(message),
-            button("Réessayer",status==Status.ERROR || status==Status.UNAVAILABLE,retry));
+            button("Retry",status==Status.ERROR || status==Status.UNAVAILABLE,retry));
     }
     public static <T> Box table(List<T> records,Predicate<T> filter,Comparator<T> order,
             int index,int size,Function<T,Widget> render,IntConsumer select) {
@@ -201,7 +201,7 @@ public final class UI {
         int last = Math.max(0, items.size()-1) / size;
         int index = Math.clamp(requested, 0, last);
         List<Widget> rows = new ArrayList<>();
-        if (items.isEmpty()) rows.add(label("Aucun résultat"));
+        if (items.isEmpty()) rows.add(label("No results"));
         items.stream().skip((long)index * size).limit(size).map(render).forEach(rows::add);
         if (last > 0) rows.add(row(button("<", index > 0, () -> select.accept(index - 1)),
             label((index+1) + " / " + (last+1)), button(">", index < last, () -> select.accept(index + 1))));

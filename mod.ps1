@@ -13,31 +13,31 @@ $ErrorActionPreference = 'Stop'
 if ($Action -eq 'help') {
     Write-Output @'
 ./mod.ps1 doctor
-./mod.ps1 new MonMod -Template project -Folder 'build/Essais été'
+./mod.ps1 new MyMod -Template project
 ./mod.ps1 list
-./mod.ps1 inspect Atelier
-./mod.ps1 check [Nom]
-./mod.ps1 preview Atelier -Clicks 1,2
-./mod.ps1 disable Atelier
-./mod.ps1 enable Atelier
-./mod.ps1 reload Atelier
-./mod.ps1 watch Atelier -Seconds 30
-./mod.ps1 export Galerie -Folder examples -File build/galerie
-./mod.ps1 scenario Galerie -Folder examples -File scenarios/galerie.txt
-./mod.ps1 new MesAtelier -Template native
-./mod.ps1 new MesRaccourcis -Template hud
-Modèles disponibles : simple, project, journal, settings, native, hud.
-Utiliser -Folder pour chaque commande dans un dossier de confiance.
-check et preview exécutent les sources. Succès 0, échec 1.
+./mod.ps1 inspect MyMod
+./mod.ps1 check [Name]
+./mod.ps1 preview MyMod -Clicks 1,2
+./mod.ps1 disable MyMod
+./mod.ps1 enable MyMod
+./mod.ps1 reload MyMod
+./mod.ps1 watch MyMod -Seconds 30
+./mod.ps1 export Gallery -Folder examples -File build/gallery
+./mod.ps1 scenario Gallery -Folder examples -File scenarios/gallery.txt
+./mod.ps1 new MyPanel -Template native
+./mod.ps1 new MyShortcuts -Template hud
+Available templates include simple, project, journal, settings, native, hud.
+Use -Folder to select a trusted source directory.
+check and preview execute source code. Exit codes are 0 for success and 1 for failure.
 '@
     return
 }
-if ($Action -notin 'list','check','doctor' -and !$Name) { throw 'Préciser le nom du mod' }
-if ($Action -ne 'preview' -and $Clicks.Count) { throw 'Utiliser -Clicks avec preview' }
-if ($Action -notin 'preview','export' -and $OpenShortcut) { throw 'Utiliser -OpenShortcut avec preview ou export' }
+if ($Action -notin 'list','check','doctor' -and !$Name) { throw 'Specify a mod name' }
+if ($Action -ne 'preview' -and $Clicks.Count) { throw 'Use -Clicks with preview' }
+if ($Action -notin 'preview','export' -and $OpenShortcut) { throw 'Use -OpenShortcut with preview or export' }
 $dir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Folder)
 if ($Action -in 'export','scenario') {
-    if (!$File) { throw 'Fichier manquant (-File)' }
+    if (!$File) { throw 'Missing file (-File)' }
     $target=$ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($File)
 }
 Push-Location $PSScriptRoot
@@ -59,5 +59,5 @@ try {
     if ($Action -eq 'watch') { $params += $Seconds }
     if ($Action -in 'scenario','export') { $params += $target }
     java '-Djava.awt.headless=true' "-Dxulor.openShortcut=$OpenShortcut" '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' "-Dxulor.sdk=$cp" -cp $cp Workshop @params @Clicks
-    if ($LASTEXITCODE) { throw 'Échec de la commande de développement' }
+    if ($LASTEXITCODE) { throw 'Workshop command failed' }
 } finally { Pop-Location }

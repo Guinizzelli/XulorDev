@@ -37,7 +37,7 @@ public final class Windows {
     public static Button danger(String text,Runnable action) { return button(text,action).styled("negativeMedium"); }
     public static Window confirmation(String title,String message,String action,Runnable accept,Runnable cancel) {
         return panel(title).template(Template.DIALOG).width(420).onClose(cancel).text(message)
-            .actions(button("Annuler",cancel).styled("secondaryLarge").named("cancel"),
+            .actions(button("Cancel",cancel).styled("secondaryLarge").named("cancel"),
                      button(action,accept).styled("primaryLarge").named("accept")).build();
     }
     public static Panel panel(String title) { return new Panel(title); }
@@ -58,7 +58,7 @@ public final class Windows {
         public Panel size(Size size) { return width(switch(size){case SMALL->360;case MEDIUM->560;case LARGE->760;}); }
         public Panel description(String text) { return add(label(text)); }
         public Panel status(String message,Status state) { footer.add(Components.statusBar(message,state)); return this; }
-        public Panel closeButton(Runnable close) { return onClose(close).actions(secondary("Fermer",close).named("close")); }
+        public Panel closeButton(Runnable close) { return onClose(close).actions(secondary("Close",close).named("close")); }
         public <T> Panel list(List<T> values,java.util.function.Function<T,Widget> item) { return add(Components.listView(values,item)); }
         private final List<Button> actions=new ArrayList<>();
         private Runnable close;

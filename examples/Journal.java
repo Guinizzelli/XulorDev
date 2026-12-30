@@ -9,7 +9,7 @@ public class Journal implements Mod {
 
     public void open(Context ctx) {
         ctx.on("score.changed", value -> {
-            history.addFirst("Score reçu : " + value);
+            history.addFirst("Received score " + value);
             if (history.size() > 50) history.removeLast();
             page = 0;
         });
@@ -17,9 +17,9 @@ public class Journal implements Mod {
 
     public Window build() {
         return window("Journal", 350, 60, 120,
-            tabs(List.of("Historique", "Résumé"), tab, i -> tab = i),
+            tabs(List.of("History", "Summary"), tab, i -> tab = i),
             tab == 0 ? page(history, page, 4, item -> label(item), i -> page = i)
-                     : label("Messages conservés : " + history.size()),
-            button("Vider", !history.isEmpty(), () -> { history.clear(); page = 0; }));
+                     : label("Saved messages " + history.size()),
+            button("Clear", !history.isEmpty(), () -> { history.clear(); page = 0; }));
     }
 }

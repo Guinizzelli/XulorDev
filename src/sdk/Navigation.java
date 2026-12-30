@@ -52,12 +52,12 @@ public final class Navigation {
     public static final class Texts {
         private final Map<String,Map<String,String>> dictionary=new HashMap<>();
         private final Set<String> missing=new LinkedHashSet<>();
-        private String language="fr";
+        private String language="en";
         public Texts add(String key,String french,String english) {
             dictionary.put(key, Map.of("fr",french,"en",english));
             return this;
         }
-        public void language(String value) { language=value.equals("en") ? "en" : "fr"; }
+        public void language(String value) { language="fr".equals(value) ? "fr" : "en"; }
         public String get(String key,Object... values) {
             if (!dictionary.containsKey(key)) { missing.add(key); return "["+key+"]"; }
             return new MessageFormat(dictionary.get(key).get(language),Locale.forLanguageTag(language)).format(values);

@@ -10,7 +10,7 @@ import static sdk.Windows.*;
 /** Composable controls. Models belong to the instance of the mod, never to a global registry. */
 public final class Components {
     private Components() {}
-    public static final Picture COMPASS=new Picture("miscellaneous/compass.tga","Boussole",32,32);
+    public static final Picture COMPASS=new Picture("miscellaneous/compass.tga","Compass",32,32);
     public static Button iconButton(String id,String style,String tip,Runnable click) {
         return button("",click).named(id).styled(style).tooltip(tip);
     }
@@ -30,7 +30,7 @@ public final class Components {
         return row(cell(icon.width(),icon),details,cell(width,action));
     }
     public static <T> Box listView(List<T> values,Function<T,Widget> render) {
-        if (values.isEmpty()) return column(label("Aucun résultat"));
+        if (values.isEmpty()) return column(label("No results"));
         List<Widget> rows=new ArrayList<>();
         for (T value:values) {
             Widget item=render.apply(value);
@@ -47,8 +47,8 @@ public final class Components {
             return Normalizer.normalize(text,Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT);
         }
         public Box bar(String id) {
-            return row(new Input(id,query,96,this::set).action("Filtrer").liveSearch(),
-                cell(38,button("",!query.isEmpty(),()->set("")).styled("crossTertiary").named(id+".clear").tooltip("Effacer la recherche")));
+            return row(new Input(id,query,96,this::set).action("Filter").liveSearch(),
+                cell(38,button("",!query.isEmpty(),()->set("")).styled("crossTertiary").named(id+".clear").tooltip("Clear search")));
         }
         public <T> List<T> filter(List<T> values,Function<T,String> text) {
             return needle.isEmpty()?List.copyOf(values):values.stream().filter(t->key(text.apply(t)).contains(needle)).toList();

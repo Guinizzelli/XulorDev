@@ -1,27 +1,29 @@
-expect 8 éléments
+expect 8 items
 click form
 set alias=
-expect Nom requis
+expect Name required
 set alias=Maëlle
 click alias.save
 click 1
-expect Valeur Maëlle
+expect Value Maëlle
 click back
 click list
-set filter=Cu
-expect Cuivre
+set filter=Co
+expect Copper
 click select.7
-expect Choix Cuivre
+expect Selected Copper
 click back
 click list
-expect #filter = Cu
+expect #filter = Co
 click back
 click details
-window Galerie.detail
+window Gallery.detail
 expect Maëlle
 click close
-absent Galerie.detail
-window Galerie
+absent Gallery.detail
+window Gallery
+click language
+expect 8 éléments
 click language
 expect Gallery
 click stats
@@ -29,4 +31,4 @@ expect 7 / 12
 expect UNAVAILABLE
 click back
 click media
-expect Choix de dialogue
+expect Dialog choice

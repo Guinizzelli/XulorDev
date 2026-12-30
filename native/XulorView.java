@@ -21,7 +21,7 @@ final class XulorView implements Mounts.Bridge<fQs> {
             var place=Attachments.place(spec,parent.getWidth(),parent.getHeight(),occupied);
             if (place==null && spec.target().equals(sdk.Extensions.SIDEBAR))
                 return extra.add(spec.button(),dispatch);
-            if (place==null) throw new IllegalStateException("Aucune place libre pour "+spec.button().id());
+            if (place==null) throw new IllegalStateException("No space available for "+spec.button().id());
             return NativeDialog.insert(parent,place,dispatch);
         }
         private void collect(fJG root,fJG group,java.util.List<java.awt.Rectangle> occupied) {

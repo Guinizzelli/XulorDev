@@ -1,0 +1,14 @@
+expect #left ↔ Ruby
+drag left right
+expect #left ↔ Sapphire
+click frame.close
+absent Shortcuts
+extension gems
+expect #right ↔ Ruby
+extension gems
+absent Shortcuts
+extension bagGems
+drag right left
+expect #left ↔ Ruby
+click hide
+absent Shortcuts

@@ -1,0 +1,16 @@
+click gem
+click gem.2
+expect Selected Emerald
+click pin
+expect [x] Favori
+click reset
+expect Reset selection
+click frame.close
+expect Selected Emerald
+click 2
+click sort.1
+expect Length ↑
+click reset
+click accept
+expect Selected Ruby
+expect Selection reset

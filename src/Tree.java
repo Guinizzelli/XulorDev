@@ -13,7 +13,7 @@ final class Tree {
     final Map<String,Slot> slots = new LinkedHashMap<>();
     void drag(String source,String target,Consumer<Runnable> dispatch) {
         Slot end=slots.get(target);
-        if (end==null) throw new IllegalArgumentException("Slot absent "+target);
+        if (end==null) throw new IllegalArgumentException("Slot not found "+target);
         dispatch.accept(end.transfer(slots.get(source)));
     }
     final List<String> lines = new ArrayList<>();
@@ -25,8 +25,8 @@ final class Tree {
         var plan=WindowLayout.plan(window);
         var frame=window.frame();
         String body=frame.folded()?"null":node(window.body(),"  ");
-        if (frame.toggle()!=null) control("frame.toggle",frame.folded()?"Développer":"Réduire",frame.toggle());
-        if (frame.close()!=null) control("frame.close","Fermer",frame.close());
+        if (frame.toggle()!=null) control("frame.toggle",frame.folded()?"Expand":"Collapse",frame.toggle());
+        if (frame.close()!=null) control("frame.close","Close",frame.close());
         json="{\"title\":"+quote(window.title())+",\"width\":"+window.width()+",\"height\":"+plan.height()
             +",\"x\":"+window.x()+",\"y\":"+window.y()+",\"template\":"+quote(frame.template().name())
             +",\"movable\":"+frame.movable()+",\"folded\":"+frame.folded()+",\"closable\":"+(frame.close()!=null)
@@ -35,7 +35,7 @@ final class Tree {
             +",\"body\":"+geometry(plan.body())+"},\"body\":"+body+"}";
         html.append("""
             <!doctype html><meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-            <title>Atelier XulorDev</title><style>
+            <title>XulorDev Workshop</title><style>
             *{box-sizing:border-box}body{background:#121c22;color:#e9e9da;font:14px/1.3 system-ui;padding:32px}
             main{position:relative;background:#212d36;border-radius:8px;outline:1px solid #62757b;box-shadow:0 12px 30px #0005}
             .part{position:absolute;overflow:hidden;overflow-wrap:anywhere;display:flex;align-items:center}
@@ -55,7 +55,7 @@ final class Tree {
         if (plan.toggle()!=null) part(plan.toggle(),"action",frame.folded()?"+":"−");
         if (plan.close()!=null) part(plan.close(),"action","×");
         if (plan.body()!=null) render(plan.body());
-        html.append("</main><aside>Approximation statique · ").append(frame.template()).append(" · ")
+        html.append("</main><aside>Static preview · ").append(frame.template()).append(" · ")
             .append(plan.width()).append(" × ").append(plan.height()).append(" · ").append(frame.template().header).append("</aside>");
     }
     private static String rect(Rect r) {
@@ -121,19 +121,19 @@ final class Tree {
         if (w instanceof Sized sized) return head+",\"width\":"+sized.width()+",\"child\":"+node(sized.child(),indent)+"}";
         if (w instanceof Spacer sp) { return head+",\"width\":"+sp.width()+",\"height\":"+sp.height()+"}"; }
         if (w instanceof Box box) {
-            lines.add(indent+(box.horizontal()?"Ligne":"Colonne"));
+            lines.add(indent+(box.horizontal()?"Row":"Column"));
             var items=new StringJoiner(",");
             for (Widget child : box.children()) items.add(node(child,indent+"  "));
             return head+",\"horizontal\":"+box.horizontal()+",\"children\":["+items+"]}";
         }
         if (w instanceof Scroll scroll) {
-            lines.add(indent+"Défilement "+scroll.height());
+            lines.add(indent+"Scroll "+scroll.height());
             var child=node(scroll.content(),indent+"  ");
             return head+",\"height\":"+scroll.height()+",\"content\":"+child+"}";
         }
         if (w instanceof Button b) {
             actions.add(b);
-            lines.add(indent+"["+actions.size()+"] "+b.text()+(b.id().isEmpty()?"":" #"+b.id())+(b.enabled()?"":" (inactif)"));
+            lines.add(indent+"["+actions.size()+"] "+b.text()+(b.id().isEmpty()?"":" #"+b.id())+(b.enabled()?"":" (disabled)"));
             return head+",\"id\":"+quote(b.id())+",\"text\":"+quote(b.text())+",\"enabled\":"+b.enabled()+"}";
         }
         if (w instanceof Slot s) {
@@ -165,7 +165,7 @@ final class Tree {
             int n=Integer.parseInt(key);
             if (n>0 && n<=actions.size()) return actions.get(n-1);
         } else for (Button b:actions) if (b.id().equals(key)) return b;
-        throw new IllegalArgumentException("Bouton absent "+key);
+        throw new IllegalArgumentException("Button not found "+key);
     }
     void click(String key,Consumer<Runnable> dispatch) {
         Button b=button(key);
@@ -174,7 +174,7 @@ final class Tree {
     }
     void input(String id,String value,Consumer<Runnable> dispatch) {
         Input input=fields.get(id);
-        if (input==null || value.length()>input.limit()) throw new IllegalArgumentException("Saisie invalide "+id);
+        if (input==null || value.length()>input.limit()) throw new IllegalArgumentException("Invalid input "+id);
         dispatch.accept(()->input.submit().accept(value));
     }
     String diff(Tree prior) {

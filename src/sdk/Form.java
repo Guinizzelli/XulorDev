@@ -20,9 +20,9 @@ public final class Form {
     private void edit(String next) { draft=next; error=validate.apply(next); confirming=false; }
     public Box view() {
         return column(new Input(id,draft,limit,this::edit),label(error),
-            confirming ? confirm("Enregistrer ?",()->{ save.accept(draft); saved=draft; confirming=false; },()->confirming=false)
-            : row(button("Enregistrer",error.isEmpty() && !draft.equals(saved),()->confirming=true).named(id+".save"),
-                  button("Annuler",()->edit(saved)).named(id+".cancel"),
-                  button("Défaut",()->edit(initial)).named(id+".reset")));
+            confirming ? confirm("Save changes?",()->{ save.accept(draft); saved=draft; confirming=false; },()->confirming=false)
+            : row(button("Save",error.isEmpty() && !draft.equals(saved),()->confirming=true).named(id+".save"),
+                  button("Cancel",()->edit(saved)).named(id+".cancel"),
+                  button("Default",()->edit(initial)).named(id+".reset")));
     }
 }

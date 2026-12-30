@@ -29,9 +29,9 @@ public final class Settings {
         Path dir=base;
         for (String part:List.of(key(profile),key(mod))) {
             dir=dir.resolve(part);
-            if (Files.isSymbolicLink(dir)) throw new IOException("Lien interdit");
+            if (Files.isSymbolicLink(dir)) throw new IOException("Symbolic links are not allowed");
             Files.createDirectories(dir);
-            if (!dir.toRealPath().startsWith(base)) throw new IOException("Hors dossier");
+            if (!dir.toRealPath().startsWith(base)) throw new IOException("Path outside settings directory");
         }
         file=dir.resolve("settings.properties");
         if (!Files.exists(file) && !Files.exists(backup())) return;
@@ -43,32 +43,32 @@ public final class Settings {
             catch (IOException second) { broken.addSuppressed(second); throw broken; }
         }
         int version=Integer.parseInt(p.getProperty("_schema"));
-        if (version>schema) throw new IOException("Version plus récente");
+        if (version>schema) throw new IOException("Newer version");
         p.remove("_schema");
         p.forEach((k,v)->values.put(k.toString(),v.toString()));
         if (version<schema) migrate.accept(version,values);
     }
     private Path backup() { return file.resolveSibling("settings.bak"); }
     private Properties read(Path path) throws IOException {
-        if (Files.isSymbolicLink(path) || Files.size(path)>65536) throw new IOException("Préférences invalides");
+        if (Files.isSymbolicLink(path) || Files.size(path)>65536) throw new IOException("Invalid preferences");
         Properties p=new Properties();
         try (Reader r=Files.newBufferedReader(path)) {
             p.load(r);
-            if (Integer.parseInt(p.getProperty("_schema"))<1) throw new IOException("Version absente");
-        } catch (IllegalArgumentException ex) { throw new IOException("Préférences corrompues",ex); }
+            if (Integer.parseInt(p.getProperty("_schema"))<1) throw new IOException("Missing version");
+        } catch (IllegalArgumentException ex) { throw new IOException("Corrupt preferences",ex); }
         return p;
     }
     private void write(Path target,Properties p) throws IOException {
         Path tmp=Files.createTempFile(file.getParent(),"settings-",".tmp");
         try {
             try (Writer out=Files.newBufferedWriter(tmp,StandardCharsets.UTF_8)) { p.store(out,null); }
-            if (Files.size(tmp)>65536) throw new IOException("Préférences trop grandes");
+            if (Files.size(tmp)>65536) throw new IOException("Preferences exceed size limit");
             Files.move(tmp,target,ATOMIC_MOVE,REPLACE_EXISTING);
         } finally { Files.deleteIfExists(tmp); }
     }
     public boolean recovered() { return recovered; }
     public void save() throws IOException {
-        if (file==null) throw new IOException("Stockage local non configuré");
+        if (file==null) throw new IOException("Local storage is not configured");
         if (!recovered && Files.exists(file)) write(backup(),read(file));
         Properties p=new Properties();
         p.putAll(values);

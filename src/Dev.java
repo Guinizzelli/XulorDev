@@ -210,7 +210,7 @@ public final class Dev {
         if (only != null) {
             snapshot.keySet().retainAll(Set.of(only));
             scan.broken().keySet().retainAll(Set.of(only));
-            if (scan.broken().isEmpty() && snapshot.isEmpty()) throw new IllegalArgumentException("Projet introuvable " + only);
+            if (scan.broken().isEmpty() && snapshot.isEmpty()) throw new IllegalArgumentException("Project not found " + only);
         }
         readErrors.keySet().retainAll(scan.broken().keySet());
         scan.broken().forEach((name,error) -> {

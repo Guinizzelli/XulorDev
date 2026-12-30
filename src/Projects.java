@@ -11,13 +11,13 @@ final class Projects {
 
     static String read(Path file) throws IOException {
         if (Files.isSymbolicLink(file) || !Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
-            throw new IOException("Fichier inaccessible " + file);
+            throw new IOException("Cannot read file " + file);
         return Files.readString(file).replaceFirst("^\uFEFF", "");
     }
 
     static String id(String value) {
         if (!value.matches("[A-Za-z][A-Za-z0-9_]*") || !SourceVersion.isName(value))
-            throw new IllegalArgumentException("Identifiant invalide " + value);
+            throw new IllegalArgumentException("Invalid ID " + value);
         return value;
     }
 
@@ -33,11 +33,11 @@ final class Projects {
                 String name = single ? file.substring(0,file.length()-5) : file;
                 try {
                     id(name);
-                    if (Files.isSymbolicLink(path)) throw new IOException("Lien interdit " + path);
+                    if (Files.isSymbolicLink(path)) throw new IOException("Symbolic links are not allowed " + path);
                     if (Files.exists(dir.resolve(name+".disabled"))) continue;
                     String other = names.putIfAbsent(name.toLowerCase(Locale.ROOT),name);
                     if (other != null) {
-                        var error = new IOException("Identifiant en double " + name);
+                        var error = new IOException("Duplicate ID " + name);
                         broken.put(other,error);
                         sources.remove(other);
                         throw error;
@@ -52,25 +52,25 @@ final class Projects {
                         var p = new Properties();
                         p.load(new StringReader(manifest));
                         for (String key : p.stringPropertyNames())
-                            if (!Set.of("id","main","version","sdk").contains(key)) throw new IOException("Clé inconnue " + key);
-                        if (!name.equals(p.getProperty("id"))) throw new IOException("id différent du dossier " + name);
-                        if (!SDK.equals(p.getProperty("sdk"))) throw new IOException("SDK incompatible pour " + name);
+                            if (!Set.of("id","main","version","sdk").contains(key)) throw new IOException("Unknown key " + key);
+                        if (!name.equals(p.getProperty("id"))) throw new IOException("Project ID does not match directory " + name);
+                        if (!SDK.equals(p.getProperty("sdk"))) throw new IOException("Incompatible SDK for " + name);
                         main = p.getProperty("main","");
                         version = p.getProperty("version","");
                         if (!version.matches("[0-9]+[.][0-9]+[.][0-9]+") || !SourceVersion.isName(main))
-                            throw new IOException("Version ou point d'entrée incorrect " + path);
+                            throw new IOException("Invalid version or entry point " + path);
                         Path src = path.resolve("src");
                         try (var files = Files.walk(src)) {
                             for (Path unit : files.sorted().toList()) {
-                                if (Files.isSymbolicLink(unit)) throw new IOException("Lien interdit " + unit);
+                                if (Files.isSymbolicLink(unit)) throw new IOException("Symbolic links are not allowed " + unit);
                                 if (!unit.toString().endsWith(".java")) continue;
                                 String relative = src.relativize(unit).toString().replace('\\','/');
                                 if (!relative.matches("([A-Za-z0-9_]+/)*[A-Za-z0-9_]+[.]java"))
-                                    throw new IOException("Chemin de source invalide " + relative);
+                                    throw new IOException("Invalid source path " + relative);
                                 units.put(relative, read(unit));
                             }
                         }
-                        if (!units.containsKey(main.replace('.','/')+".java")) throw new IOException("Source absente " + main);
+                        if (!units.containsKey(main.replace('.','/')+".java")) throw new IOException("Missing source file " + main);
                         revision += "\n" + manifest;
                     }
                     sources.put(name,new Source(name,main,version,Collections.unmodifiableMap(units),revision,path));

@@ -42,28 +42,28 @@ public class FrameTest {
     }
     public static void main(String[] args) {
         Runnable noop=()->{};
-        var field=new Input("query","Zaap",4,v->{}).styled("searchField").action("Rechercher");
+        var field=new Input("query","Zaap",4,v->{}).styled("searchField").action("Search");
         require(field.value().equals("Zaap") && field.style().equals("searchField") &&
-            field.action().equals("Rechercher"),field);
+            field.action().equals("Search"),field);
         var entry=WindowLayout.measure(field,104,6);
         require(entry.children().getLast().bounds().y()>0 &&
             ((Input)entry.children().getFirst().widget()).value().equals("Zaap"),entry);
         verify(entry);
         for (var theme:Template.values()) for (int width=140;width<=1600;width+=5) {
-            Window w=panel("Titre de test").width(width).template(theme).onClose(noop)
-                .text("Un texte long ".repeat(5)).grid(2,primary("Oui",noop),secondary("Non",noop))
+            Window w=panel("Test title").width(width).template(theme).onClose(noop)
+                .text("A long text ".repeat(5)).grid(2,primary("Yes",noop),secondary("No",noop))
                 .add(row(cell(90,label("A")),cell(64,label("B")),label("C")),
-                     new Input("test","",50,v->{}),row(cell(8,spacer(8,40)),label("Nom"),cell(70,label("Niveau"))))
-                .actions(danger("Supprimer",noop)).build();
+                     new Input("test","",50,v->{}),row(cell(8,spacer(8,40)),label("Name"),cell(70,label("Level"))))
+                .actions(danger("Delete",noop)).build();
             frame(w.framed(w.frame().folding(false,noop)));
             frame(w.framed(w.frame().folding(true,noop)));
         }
-        var tp=window("Fenêtre de test",440,420,120,column(heading("Fenêtre de test longue"),
-            label("Échec : Action indisponible"),button("Afficher la destination",noop)));
+        var tp=window("Test window",440,420,120,column(heading("Long test window title"),
+            label("Action unavailable"),button("Show destination",noop)));
         var t=WindowLayout.plan(tp);
         require(t.body().bounds().width()==412,t);
         frame(tp);
-        var dialog=confirmation("Confirmation","Continuer ?","Oui",noop,noop);
+        var dialog=confirmation("Confirmation","Continue?","Yes",noop,noop);
         var tree=new Tree(dialog);
         require(tree.json.contains("DIALOG") && tree.html.toString().contains("WindowHeaderMediumSecondary"),tree.json);
         require(tree.button("frame.close").click()==noop,dialog);

@@ -1,30 +1,26 @@
 # XulorDev
 
-Bibliothèque Java 21 pour composer des interfaces de mods WAKFU et les tester hors jeu. L’atelier compile les sources, simule les interactions et exporte un aperçu HTML avec son plan JSON. Le SDK fonctionne sans dépendance externe.
+Build WAKFU mod interfaces in Java 21 and test them offline. The workshop compiles your source files, simulates user interactions, and exports an HTML preview with a JSON layout. The SDK has no external dependencies.
 
-Projet communautaire indépendant d’Ankama. L’adaptateur Xulor expérimental cible le client 1.94.3. Ce dépôt ne contient ni client, ni ressources graphiques, ni lanceur de jeu.
+XulorDev is an independent community project unaffiliated with Ankama. The optional Xulor adapter targets client version 1.94.3. The game client, artwork, and launcher are excluded from this repository.
 
-## Premier essai
+## Try a sample
 
-Installer un JDK 21 et PowerShell 7. Depuis la racine du dépôt, ces commandes créent l’aperçu dans `build/Panneaux.html` et exécutent un scénario de confirmation.
+Install JDK 21 and PowerShell 7. From the repository root, run the following commands to preview the talent panel and test its confirmation dialog.
 
 ```powershell
 ./mod.ps1 doctor
-./mod.ps1 export Panneaux -Folder examples -File build/Panneaux
-./mod.ps1 scenario Panneaux -Folder examples -File scenarios/panneaux.txt
+./mod.ps1 export Panels -Folder examples -File build/Panels
+./mod.ps1 scenario Panels -Folder examples -File scenarios/panels.txt
 ```
 
-Le fichier `build/xulor-sdk.jar` contient l’API Java. L’aperçu simule les dimensions, les couleurs et les icônes. Les textures et le comportement de la souris en jeu restent à vérifier.
+Open `build/Panels.html` to see the panel. Inspect `build/Panels.json` for component coordinates, sizes, and full labels. The HTML preview approximates fonts, colors, and icons. Native rendering and mouse behavior still need in-game testing.
 
-## Créer un mod
+**Only run trusted code.** The workshop compiles and executes Java with your user permissions. Git ignores the working directories `mods/`, `data/`, and `build/`.
 
-```powershell
-./mod.ps1 new Compteur
-./mod.ps1 preview Compteur
-./mod.ps1 watch Compteur -Seconds 60
-```
+## Create a counter
 
-Remplacer le contenu de `mods/Compteur.java` par cet exemple. Chaque sauvegarde déclenche une recompilation pendant la surveillance. Le compteur utilise le contexte pour garder sa valeur entre les versions.
+Run `./mod.ps1 new Counter` and replace the contents of `mods/Counter.java` with the following code.
 
 ```java
 import sdk.Mod;
@@ -32,53 +28,57 @@ import sdk.Context;
 import static sdk.UI.*;
 import static sdk.Windows.*;
 
-public class Compteur implements Mod {
+public class Counter implements Mod {
     private Context ctx;
 
     public void open(Context context) { ctx = context; }
 
     public Window build() {
         int n = ctx.number("score", 0);
-        return panel("Compteur").width(360)
-            .section("Progression", pair("Points", n))
-            .actions(primary("Ajouter", () -> ctx.put("score", n + 1)).named("add"),
-                     secondary("Effacer", () -> ctx.forget("score")).named("reset"))
+        return panel("Counter").width(360)
+            .section("Progress", pair("Points", n))
+            .actions(primary("Add", () -> ctx.put("score", n + 1)).named("add"),
+                     secondary("Reset", () -> ctx.forget("score")).named("reset"))
             .build();
     }
 }
 ```
 
+Simulate two clicks and a reset, export a preview, then watch for edits for one minute. The workshop recompiles the mod when you save it. The context keeps the counter value across successful reloads within the same session.
+
 ```powershell
-./mod.ps1 preview Compteur -Clicks add,add,reset
-./mod.ps1 export Compteur -File build/Compteur
+./mod.ps1 preview Counter -Clicks add,add,reset
+./mod.ps1 export Counter -File build/Counter
+./mod.ps1 watch Counter -Seconds 60
 ```
 
-**Exécuter uniquement des sources de confiance.** L’atelier compile et exécute du Java avec les droits de l’utilisateur. Les dossiers de travail `mods/`, `data/` et `build/` sont exclus de Git.
+The workshop builds the Java API in `build/xulor-sdk.jar`. Use `./mod.ps1 help` to see the available commands.
 
-## Exemples
+## Examples
 
-| Exemple | À explorer |
+| Example | What it demonstrates |
 | --- | --- |
-| [Panneaux](examples/Panneaux.java) | Répartition de points, fermeture et confirmation |
-| [Vitrine](examples/Vitrine.java) | Tableau triable, liste de sélection, notification et boîte de dialogue |
-| [Raccourcis](examples/Raccourcis.java) | Barre latérale, inventaire et glisser-déposer local |
-| [Galerie](examples/Galerie.java) | Navigation, formulaire, pagination et langues |
-| [Journal](examples/Journal.java) | Événements et navigation |
-| [Réglages](examples/Reglages.java) | Préférences et profils |
+| [Panels](examples/Panels.java) | Point allocation, window controls, and confirmation dialogs |
+| [Showcase](examples/Showcase.java) | Sortable tables, selection menus, notifications, and modals |
+| [Shortcuts](examples/Shortcuts.java) | Sidebar and inventory buttons, local drag and drop |
+| [Gallery](examples/Gallery.java) | Navigation, forms, pagination, and optional French labels |
+| [Journal](examples/Journal.java) | Events and history |
+| [Preferences](examples/Preferences.java) | Toggles, choices, and numeric settings |
 
-Les modèles de création sont `simple`, `project`, `native`, `hud`, `journal` et `settings`. Utiliser par exemple `./mod.ps1 new MonPanneau -Template native`.
+Start from a template with `./mod.ps1 new MyPanel -Template native`. Other templates include `simple`, `project`, `hud`, `journal`, and `settings`.
 
-## Mise en page
+## Layout and components
 
-- [Windows](src/sdk/Windows.java) gère les cadres, les sections, la grille et les actions. `.maxHeight(500)` ajoute un défilement au besoin. `.height(500)` stabilise aussi la hauteur.
-- [UI](src/sdk/UI.java) propose `row`, `column`, `cell` et `flex`. Le moteur répartit l’espace et empile les éléments quand ils ne tiennent plus.
-- [Components](src/sdk/Components.java) fournit la recherche, les listes, les tableaux et les notifications. Conserver les objets qui ont un état dans les champs du mod.
-- [Typography](src/sdk/Typography.java) mesure les textes avec une police locale de secours. `.maxLines(2)` limite le texte et `.fixedLines(2)` réserve deux lignes.
+- [Windows](src/sdk/Windows.java) provides frames, sections, grids, and actions. Use `.maxHeight(500)` to scroll when needed or `.height(500)` to keep the panel at a fixed height.
+- [UI](src/sdk/UI.java) provides `row`, `column`, `cell`, and `flex`. Rows stack vertically when the available width falls below their minimum.
+- [Components](src/sdk/Components.java) provides search, lists, tables, and notifications. Keep stateful controls in fields on your mod instance.
+- [Typography](src/sdk/Typography.java) measures text using local fonts with a system fallback. Use `.maxLines(2)` to limit a label or `.fixedLines(2)` to reserve two lines.
+- [Navigation](src/sdk/Navigation.java) defaults to English. Call `language("fr")` on a `Navigation.Texts` instance to use its French translations.
 
-## Vérification
+## Run the tests
 
 ```powershell
 ./verify.ps1
 ```
 
-Le script compile les exemples, vérifie les composants et la géométrie, rejoue cinq [scénarios](scenarios) et contrôle les exports. La compilation de l’[adaptateur facultatif](native/README.md) est indépendante.
+This compiles the examples, checks components and layout, runs five [scenarios](scenarios), and validates the exports. The [optional native adapter](native/README.md) compiles separately.

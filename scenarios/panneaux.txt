@@ -1,0 +1,20 @@
+expect Points restants
+click force
+expect 1 / 3
+click frame.toggle
+expect Développer
+click frame.toggle
+expect 1 / 3
+click reset
+window Panneaux.reset
+expect Récupérer
+click frame.close
+absent Panneaux.reset
+window Panneaux
+expect 1 / 3
+click reset
+window Panneaux.reset
+click accept
+absent Panneaux.reset
+window Panneaux
+expect 0 / 3

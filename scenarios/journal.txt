@@ -1,0 +1,4 @@
+event score.changed=27
+await Score reçu : 27
+click 2
+expect Messages conservés : 1

@@ -1,0 +1,14 @@
+expect #left ↔ Rubis
+drag left right
+expect #left ↔ Saphir
+click frame.close
+absent Raccourcis
+extension gems
+expect #right ↔ Rubis
+extension gems
+absent Raccourcis
+extension bagGems
+drag right left
+expect #left ↔ Rubis
+click hide
+absent Raccourcis

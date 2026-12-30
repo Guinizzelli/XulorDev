@@ -1,0 +1,14 @@
+/build/
+/mods/
+/data/
+/.idea/
+/.vscode/
+*.class
+*.jar
+*.log
+*.zip
+*.args
+*.env
+.env*
+*.iml
+.DS_Store

@@ -1,0 +1,32 @@
+expect 8 éléments
+click form
+set alias=
+expect Nom requis
+set alias=Maëlle
+click alias.save
+click 1
+expect Valeur Maëlle
+click back
+click list
+set filter=Cu
+expect Cuivre
+click select.7
+expect Choix Cuivre
+click back
+click list
+expect #filter = Cu
+click back
+click details
+window Galerie.detail
+expect Maëlle
+click close
+absent Galerie.detail
+window Galerie
+click language
+expect Gallery
+click stats
+expect 7 / 12
+expect UNAVAILABLE
+click back
+click media
+expect Choix de dialogue
